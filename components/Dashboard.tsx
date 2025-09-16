@@ -88,18 +88,18 @@ export function Dashboard() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold text-foreground">Whale Watch</h1>
-          <p className="text-text-muted">Wallet addresses</p>
+          <h1 className="text-3xl font-semibold text-gray-100">Whale Watch</h1>
+          <p className="text-gray-400">Wallet addresses</p>
         </div>
         
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className="text-sm text-text-muted">Total Value</p>
-            <p className="text-2xl font-semibold text-foreground">176</p>
+            <p className="text-sm text-gray-400">Total Value</p>
+            <p className="text-2xl font-semibold text-gray-100">176</p>
           </div>
-          
+
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-muted" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="No wallet address"
@@ -116,47 +116,47 @@ export function Dashboard() {
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-text-muted">All</p>
-              <p className="text-xl font-semibold text-foreground">€5.00</p>
+              <p className="text-sm text-gray-400">All</p>
+              <p className="text-xl font-semibold text-gray-100">€5.00</p>
             </div>
-            <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
-              <DollarSign className="w-4 h-4 text-primary" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="card p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-text-muted">Fl</p>
-              <p className="text-xl font-semibold text-foreground">25.00</p>
-            </div>
-            <div className="w-8 h-8 bg-accent/20 rounded-full flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-accent" />
+            <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center">
+              <DollarSign className="w-4 h-4 text-blue-400" />
             </div>
           </div>
         </div>
-        
+
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-text-muted">Fl</p>
-              <p className="text-xl font-semibold text-foreground">51.00</p>
+              <p className="text-sm text-gray-400">Fl</p>
+              <p className="text-xl font-semibold text-gray-100">25.00</p>
             </div>
-            <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
-              <Users className="w-4 h-4 text-primary" />
+            <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 text-green-400" />
             </div>
           </div>
         </div>
-        
+
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-text-muted">O</p>
-              <p className="text-xl font-semibold text-foreground">€5.65</p>
+              <p className="text-sm text-gray-400">Fl</p>
+              <p className="text-xl font-semibold text-gray-100">51.00</p>
             </div>
-            <div className="w-8 h-8 bg-accent/20 rounded-full flex items-center justify-center">
-              <DollarSign className="w-4 h-4 text-accent" />
+            <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center">
+              <Users className="w-4 h-4 text-blue-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-400">O</p>
+              <p className="text-xl font-semibold text-gray-100">€5.65</p>
+            </div>
+            <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center">
+              <DollarSign className="w-4 h-4 text-green-400" />
             </div>
           </div>
         </div>
@@ -168,7 +168,7 @@ export function Dashboard() {
         <div className="space-y-6">
           {/* Search Bar */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-muted" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search..."
@@ -190,7 +190,7 @@ export function Dashboard() {
 
           {/* Alerts Section */}
           <div className="card p-4">
-            <h3 className="font-medium text-foreground mb-4">Alerts</h3>
+            <h3 className="font-medium text-gray-100 mb-4">Alerts</h3>
             <AlertsList />
           </div>
         </div>
@@ -199,7 +199,7 @@ export function Dashboard() {
         <div className="space-y-6">
           <div className="card p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-foreground">Dashboard</h2>
+              <h2 className="text-xl font-semibold text-gray-100">Dashboard</h2>
               <button
                 onClick={() => setShowAddAddress(true)}
                 className="btn-primary flex items-center gap-2"
@@ -221,8 +221,8 @@ export function Dashboard() {
       {/* Add Address Modal */}
       {showAddAddress && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-surface p-6 rounded-lg shadow-modal w-full max-w-md mx-4">
-            <h3 className="text-lg font-semibold text-foreground mb-4">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md mx-4">
+            <h3 className="text-lg font-semibold text-gray-100 mb-4">
               Add Wallet Address
             </h3>
             <WatchlistInput

@@ -21,12 +21,12 @@ const navigation = [
 
 export function Sidebar({ activeTab, onTabChange }: SidebarProps) {
   return (
-    <div className="w-80 bg-surface border-r border-border min-h-screen p-6">
+    <div className="w-80 bg-gray-800 border-r border-gray-700 min-h-screen p-6">
       <div className="flex items-center gap-3 mb-8">
-        <ChevronLeft className="w-6 h-6 text-text-muted" />
+        <ChevronLeft className="w-6 h-6 text-gray-400" />
         <div>
-          <h1 className="text-xl font-semibold text-foreground">Whale Watcher</h1>
-          <p className="text-sm text-text-muted">Monitor & Track</p>
+          <h1 className="text-xl font-semibold text-gray-100">Whale Watcher</h1>
+          <p className="text-sm text-gray-400">Monitor & Track</p>
         </div>
       </div>
 
@@ -41,9 +41,9 @@ export function Sidebar({ activeTab, onTabChange }: SidebarProps) {
               onClick={() => onTabChange(item.id as any)}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors duration-200',
-                isActive 
-                  ? 'bg-primary text-white' 
-                  : 'text-text-muted hover:text-foreground hover:bg-background'
+                isActive
+                  ? 'bg-blue-600 text-white'
+                  : 'text-gray-400 hover:text-gray-100 hover:bg-gray-900'
               )}
             >
               <Icon className="w-5 h-5" />
