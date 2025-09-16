@@ -1,58 +1,51 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, Filter, Download } from 'lucide-react';
+import { Search, Filter, Download, Loader2 } from 'lucide-react';
 import { TransactionItem } from './TransactionItem';
 import { TransactionHistory } from '../lib/types';
 import { generateMockAddress } from '../lib/utils';
+import { whaleTracker } from '../lib/api';
 
 export function Transactions() {
   const [transactions, setTransactions] = useState<TransactionHistory[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'inbound' | 'outbound'>('all');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Mock transaction data
-    const mockTransactions: TransactionHistory[] = [
-      {
-        transactionId: '1',
-        userEthAddress: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        from: generateMockAddress(),
-        to: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        token: 'FLR',
-        amount: '5000000000000000000000',
-        valueInFiat: 125,
-        timestamp: new Date(Date.now() - 3600000),
-        network: 'flare',
-        type: 'inbound',
-      },
-      {
-        transactionId: '2',
-        userEthAddress: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        from: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        to: generateMockAddress(),
-        token: 'FLR',
-        amount: '2000000000000000000000',
-        valueInFiat: 50,
-        timestamp: new Date(Date.now() - 7200000),
-        network: 'flare',
-        type: 'outbound',
-      },
-      {
-        transactionId: '3',
-        userEthAddress: '0x8ba1f109551bD432803012645Hac136c22C501e',
-        from: generateMockAddress(),
-        to: '0x8ba1f109551bD432803012645Hac136c22C501e',
-        token: 'USDC',
-        amount: '1000000000',
-        valueInFiat: 1000,
-        timestamp: new Date(Date.now() - 10800000),
-        network: 'flare',
-        type: 'inbound',
-      },
-    ];
-    setTransactions(mockTransactions);
+    loadTransactions();
   }, []);
+
+  const loadTransactions = async () => {
+    setLoading(true);
+    try {
+      // Load watched addresses from localStorage
+      const savedAddresses = localStorage.getItem('watchedAddresses');
+      if (savedAddresses) {
+        const addresses = JSON.parse(savedAddresses);
+
+        // Load transactions for each watched address
+        const allTransactions: TransactionHistory[] = [];
+        for (const address of addresses) {
+          try {
+            const addressTransactions = await whaleTracker.getTransactionHistory(address.userEthAddress, 20);
+            allTransactions.push(...addressTransactions);
+          } catch (error) {
+            console.error(`Failed to load transactions for ${address.userEthAddress}:`, error);
+          }
+        }
+
+        // Sort by timestamp (most recent first)
+        allTransactions.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+        setTransactions(allTransactions);
+      }
+    } catch (error) {
+      console.error('Failed to load transactions:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredTransactions = transactions.filter(tx => {
     const matchesSearch = tx.from.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -134,7 +127,12 @@ export function Transactions() {
 
       {/* Transactions List */}
       <div className="space-y-3">
-        {filteredTransactions.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary" />
+            <p className="text-text-muted">Loading transactions...</p>
+          </div>
+        ) : filteredTransactions.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-text-muted">No transactions found</p>
           </div>

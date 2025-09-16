@@ -1,29 +1,40 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Bell, ChevronRight, TrendingUp } from 'lucide-react';
+import { Bell, ChevronRight, TrendingUp, Loader2 } from 'lucide-react';
 import { WhaleActivity } from '../lib/types';
 import { formatAddress, formatTokenAmount, formatTimeAgo } from '../lib/utils';
+import { whaleTracker } from '../lib/api';
 
 export function AlertsList() {
   const [alerts, setAlerts] = useState<WhaleActivity[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Mock whale activity data
-    const mockAlerts: WhaleActivity[] = [
-      {
-        id: '1',
-        from: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        to: '0x8ba1f109551bD432803012645Hac136c22C501e',
-        amount: '10000000000000000000000',
-        token: 'FLR',
-        timestamp: new Date(Date.now() - 300000), // 5 minutes ago
-        txHash: '0x123...',
-        isSignificant: true,
-      },
-    ];
-    setAlerts(mockAlerts);
+    loadWhaleActivity();
   }, []);
+
+  const loadWhaleActivity = async () => {
+    setLoading(true);
+    try {
+      const whaleActivity = await whaleTracker.getWhaleActivity();
+      setAlerts(whaleActivity);
+    } catch (error) {
+      console.error('Failed to load whale activity:', error);
+      setAlerts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="text-center py-8">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-primary" />
+        <p className="text-text-muted">Loading whale activity...</p>
+      </div>
+    );
+  }
 
   if (alerts.length === 0) {
     return (

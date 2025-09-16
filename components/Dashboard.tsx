@@ -1,80 +1,110 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, Plus, TrendingUp, Users, DollarSign } from 'lucide-react';
+import { Search, Plus, TrendingUp, Users, DollarSign, Loader2 } from 'lucide-react';
 import { AddressCard } from './AddressCard';
 import { BalanceDisplay } from './BalanceDisplay';
 import { WatchlistInput } from './WatchlistInput';
 import { AlertsList } from './AlertsList';
 import { formatCurrency } from '../lib/utils';
 import { WatchedAddress, PortfolioSummary } from '../lib/types';
+import { whaleTracker } from '../lib/api';
 
 export function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [watchedAddresses, setWatchedAddresses] = useState<WatchedAddress[]>([]);
   const [portfolioSummary, setPortfolioSummary] = useState<PortfolioSummary>({
-    totalValue: 176000,
-    totalAddresses: 4,
-    topToken: { symbol: 'FLR', value: 57000 },
-    change24h: 2.5,
+    totalValue: 0,
+    totalAddresses: 0,
+    topToken: { symbol: 'FLR', value: 0 },
+    change24h: 0,
   });
+  const [loading, setLoading] = useState(true);
+  const [loadingBalances, setLoadingBalances] = useState<Record<string, boolean>>({});
 
-  // Mock data for demonstration
+  // Load watched addresses from localStorage
   useEffect(() => {
-    const mockAddresses: WatchedAddress[] = [
-      {
-        addressId: '1',
-        userEthAddress: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C89',
-        label: 'Raven Wallana Collection',
-        network: 'flare',
-        balance: [
-          { token: 'FLR', symbol: 'FLR', amount: '2280000000000000000000000', decimals: 18, valueInFiat: 57000 }
-        ],
-        isWhale: true,
-      },
-      {
-        addressId: '2',
-        userEthAddress: '0x8ba1f109551bD432803012645Hac136c22C501e',
-        label: 'Jucen Wallet Address',
-        network: 'flare',
-        balance: [
-          { token: 'FLR', symbol: 'FLR', amount: '1380000000000000000000000', decimals: 18, valueInFiat: 34500 }
-        ],
-      },
-      {
-        addressId: '3',
-        userEthAddress: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',
-        label: 'Maic Mik Waves',
-        network: 'flare',
-        balance: [
-          { token: 'FLR', symbol: 'FLR', amount: '462000000000000000000000', decimals: 18, valueInFiat: 11550 }
-        ],
-      },
-      {
-        addressId: '4',
-        userEthAddress: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
-        label: 'Kry Neix',
-        network: 'flare',
-        balance: [
-          { token: 'FLR', symbol: 'FLR', amount: '1824000000000000000000000', decimals: 18, valueInFiat: 45600 }
-        ],
-      },
-    ];
-    setWatchedAddresses(mockAddresses);
+    const savedAddresses = localStorage.getItem('watchedAddresses');
+    if (savedAddresses) {
+      const addresses = JSON.parse(savedAddresses);
+      setWatchedAddresses(addresses);
+      loadBalancesForAddresses(addresses);
+    } else {
+      setLoading(false);
+    }
   }, []);
 
-  const handleAddAddress = (address: string, label: string) => {
+  const loadBalancesForAddresses = async (addresses: WatchedAddress[]) => {
+    setLoading(true);
+    const updatedAddresses = await Promise.all(
+      addresses.map(async (address) => {
+        setLoadingBalances(prev => ({ ...prev, [address.addressId]: true }));
+        try {
+          const balances = await whaleTracker.getWalletBalance(address.userEthAddress);
+          const isWhale = await whaleTracker.checkAddressIsWhale(address.userEthAddress);
+          setLoadingBalances(prev => ({ ...prev, [address.addressId]: false }));
+          return { ...address, balance: balances, isWhale };
+        } catch (error) {
+          console.error(`Failed to load balance for ${address.userEthAddress}:`, error);
+          setLoadingBalances(prev => ({ ...prev, [address.addressId]: false }));
+          return address;
+        }
+      })
+    );
+    setWatchedAddresses(updatedAddresses);
+    updatePortfolioSummary(updatedAddresses);
+    setLoading(false);
+  };
+
+  const updatePortfolioSummary = (addresses: WatchedAddress[]) => {
+    const totalValue = addresses.reduce((sum, addr) => {
+      return sum + (addr.balance?.reduce((balanceSum, token) => balanceSum + (token.valueInFiat || 0), 0) || 0);
+    }, 0);
+
+    const topToken = addresses
+      .flatMap(addr => addr.balance || [])
+      .reduce((max, token) => (token.valueInFiat || 0) > (max.value || 0) ? { symbol: token.symbol, value: token.valueInFiat || 0 } : max, { symbol: 'FLR', value: 0 });
+
+    setPortfolioSummary({
+      totalValue,
+      totalAddresses: addresses.length,
+      topToken,
+      change24h: 2.5, // Mock 24h change
+    });
+  };
+
+  const handleAddAddress = async (address: string, label: string) => {
     const newAddress: WatchedAddress = {
       addressId: Date.now().toString(),
       userEthAddress: address,
       label: label || 'Unnamed Address',
       network: 'flare',
-      balance: [
-        { token: 'FLR', symbol: 'FLR', amount: '0', decimals: 18, valueInFiat: 0 }
-      ],
     };
-    setWatchedAddresses(prev => [...prev, newAddress]);
+
+    const updatedAddresses = [...watchedAddresses, newAddress];
+    setWatchedAddresses(updatedAddresses);
+    localStorage.setItem('watchedAddresses', JSON.stringify(updatedAddresses));
+
+    // Load balance for the new address
+    setLoadingBalances(prev => ({ ...prev, [newAddress.addressId]: true }));
+    try {
+      const balances = await whaleTracker.getWalletBalance(address);
+      const isWhale = await whaleTracker.checkAddressIsWhale(address);
+      const addressWithBalance = { ...newAddress, balance: balances, isWhale };
+
+      const finalAddresses = updatedAddresses.map(addr =>
+        addr.addressId === newAddress.addressId ? addressWithBalance : addr
+      );
+      setWatchedAddresses(finalAddresses);
+      localStorage.setItem('watchedAddresses', JSON.stringify(finalAddresses));
+      updatePortfolioSummary(finalAddresses);
+    } catch (error) {
+      console.error(`Failed to load balance for new address ${address}:`, error);
+    } finally {
+      setLoadingBalances(prev => ({ ...prev, [newAddress.addressId]: false }));
+    }
+
     setShowAddAddress(false);
   };
 
@@ -211,7 +241,11 @@ export function Dashboard() {
 
             <div className="space-y-4">
               {filteredAddresses.map((address) => (
-                <AddressCard key={address.addressId} address={address} />
+                <AddressCard
+                  key={address.addressId}
+                  address={address}
+                  loading={loadingBalances[address.addressId]}
+                />
               ))}
             </div>
           </div>
