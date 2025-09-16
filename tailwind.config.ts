@@ -65,6 +65,8 @@ const config: Config = {
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
+        surface: "var(--surface)",
+        "text-muted": "var(--text-muted)",
         chart: {
           1: "var(--chart-1)",
           2: "var(--chart-2)",
@@ -87,6 +89,10 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        modal: "var(--shadow-modal)",
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",

@@ -103,11 +103,59 @@ The app uses a custom dark theme design system with:
 
 ## API Integration
 
-The app is designed to integrate with:
-- Flare Network RPC endpoints for blockchain data
-- Token registry APIs for symbol resolution
-- Push notification services for alerts
-- Price feeds for fiat conversion
+### Flare Network RPC API
+
+**Base URL**: `https://flare-api.flare.network/ext/bc/C/rpc`
+
+**Key Endpoints**:
+- `eth_getBalance`: Get FLR balance for an address
+- `eth_getTransactionCount`: Get transaction count for an address
+- `eth_blockNumber`: Get current block number
+- `eth_getBlockByNumber`: Get block data with transactions
+- `eth_getTransactionByHash`: Get transaction details
+- `eth_getTransactionReceipt`: Get transaction receipt
+
+**Rate Limits**: Standard Ethereum RPC rate limits apply
+
+### Token Price API (CoinGecko)
+
+**Base URL**: `https://api.coingecko.com/api/v3`
+
+**Key Endpoints**:
+- `GET /simple/price`: Get current token prices
+  - Parameters: `ids`, `vs_currencies`
+  - Example: `/simple/price?ids=flare-networks&vs_currencies=usd`
+
+**Rate Limits**: 10-50 requests/minute (depending on API key)
+
+### Push Notification Service
+
+**Service**: Firebase Cloud Messaging (recommended)
+
+**Setup**:
+1. Create Firebase project
+2. Enable Cloud Messaging
+3. Configure server key for backend notifications
+4. Implement client-side token registration
+
+### Environment Variables
+
+```bash
+# Required
+NEXT_PUBLIC_ONCHAINKIT_API_KEY=your_onchainkit_api_key
+
+# Optional (with defaults)
+FLARE_RPC_URL=https://flare-api.flare.network/ext/bc/C/rpc
+COINGECKO_API_KEY=your_coingecko_api_key
+```
+
+### API Error Handling
+
+The app implements comprehensive error handling:
+- Network timeouts with retry logic
+- Fallback to mock data when APIs are unavailable
+- User-friendly error messages
+- Graceful degradation of features
 
 ## Development
 
