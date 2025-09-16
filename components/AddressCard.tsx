@@ -31,23 +31,23 @@ export function AddressCard({ address, variant = 'default' }: AddressCardProps) 
   return (
     <div className={cn(
       'flex items-center justify-between p-4 rounded-lg border transition-colors duration-200',
-      'bg-background border-border hover:bg-surface/50'
+      'bg-gray-900 border-gray-700 hover:bg-gray-800/50'
     )}>
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-green-500 rounded-full flex items-center justify-center">
           <span className="text-white font-medium text-sm">
             {address.label.charAt(0).toUpperCase()}
           </span>
         </div>
-        
+
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="font-medium text-foreground">{address.label}</h4>
+            <h4 className="font-medium text-gray-100">{address.label}</h4>
             {address.isWhale && (
-              <Star className="w-4 h-4 text-accent fill-current" />
+              <Star className="w-4 h-4 text-green-400 fill-current" />
             )}
           </div>
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-gray-400">
             {formatAddress(address.userEthAddress)}
           </p>
         </div>
@@ -55,10 +55,10 @@ export function AddressCard({ address, variant = 'default' }: AddressCardProps) 
 
       <div className="flex items-center gap-3">
         <div className="text-right">
-          <p className="font-semibold text-foreground">
+          <p className="font-semibold text-gray-100">
             {formatCurrency(totalValue)}
           </p>
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-gray-400">
             {address.balance?.[0]?.symbol || 'FLR'}
           </p>
         </div>
@@ -66,23 +66,23 @@ export function AddressCard({ address, variant = 'default' }: AddressCardProps) 
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="p-2 hover:bg-surface rounded-md transition-colors duration-200"
+            className="p-2 hover:bg-gray-800 rounded-md transition-colors duration-200"
           >
-            <MoreHorizontal className="w-4 h-4 text-text-muted" />
+            <MoreHorizontal className="w-4 h-4 text-gray-400" />
           </button>
 
           {showMenu && (
-            <div className="absolute right-0 top-full mt-1 bg-surface border border-border rounded-md shadow-modal z-10 min-w-[160px]">
+            <div className="absolute right-0 top-full mt-1 bg-gray-800 border border-gray-700 rounded-md shadow-xl z-10 min-w-[160px]">
               <button
                 onClick={handleCopy}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-background transition-colors duration-200"
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-100 hover:bg-gray-900 transition-colors duration-200"
               >
                 <Copy className="w-4 h-4" />
                 {copied ? 'Copied!' : 'Copy Address'}
               </button>
               <button
                 onClick={handleExternalLink}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-background transition-colors duration-200"
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-100 hover:bg-gray-900 transition-colors duration-200"
               >
                 <ExternalLink className="w-4 h-4" />
                 View on Explorer
