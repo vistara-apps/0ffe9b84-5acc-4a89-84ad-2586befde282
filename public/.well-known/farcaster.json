@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "Whale Watcher",
+    "subtitle": "Built with Zara",
+    "description": "Whale Watcher is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app",
+    "splashImageUrl": "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app/image.png",
+    "tagline": "Whale Watcher",
+    "screenshotUrls": [
+      "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app/screenshot.png",
+      "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://0ffe9b845acc4a8984ad2586befde282-kl07.vercel.app/api/webhook"
+  }
+}
